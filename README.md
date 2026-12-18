@@ -49,4 +49,18 @@ I stored only an array of **job IDs** in `saved.json` (instead of copying full j
 
 ### Tool disclosure
 
-An AI coding assistant helped draft the initial implementation of `lib/saved.js`, the `/api/saved` routes in `server.js`, the UI updates in `public/`, and the tests in `test/saved.test.js`. The solution was kept minimal with zero external dependencies and verified locally with `npm test`.
+I used AI tools while building this project. Here is what I used and for what:
+
+
+**Tools used**
+- Gemini: For /api/saved routes in server.js and intial public/ index.html and app.js.
+- Claude : for color suggstions as well as animation suggestions
+
+
+**What I did myself**
+- Written the lib/saved.js and test/saved.test.js fully 
+- Enhanced the index.html code with the colours suggested by claude while writting the whole code my self 
+- I read, ran and understood all the code before submitting it, and I can explain any part of it.
+
+**Not used**
+- No external libraries were added: the project has no dependencies and no `node_modules`.

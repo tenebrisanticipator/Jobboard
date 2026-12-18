@@ -5,32 +5,95 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Job board</title>
     <style>
-      body { font-family: system-ui, sans-serif; margin: 0 auto; max-width: 680px; padding: 16px; color: #1f2937; }
-      h1 { margin-bottom: 12px; }
+      :root {
+        --bg: #f3f6f5;
+        --ink: #17302e;
+        --muted: #587270;
+        --line: #d6e2df;
+        --brand: #0f766e;
+        --brand-dark: #134e4a;
+        --brand-soft: #e0f2ef;
+        --amber: #b45309;
+        --amber-soft: #fff4dc;
+        --amber-line: #f1d08a;
+        --rose: #be123c;
+        --rose-soft: #fff1f3;
+      }
+
+      body { font-family: system-ui, sans-serif; margin: 0 auto; max-width: 680px; padding: 16px; color: var(--ink); background: var(--bg); }
+
+      .top { background: linear-gradient(135deg, var(--brand), var(--brand-dark)); border-radius: 14px; padding: 20px; color: #fff; }
+      h1 { margin: 0 0 12px; font-size: 1.6rem; }
       h2 { font-size: 1.15rem; margin: 24px 0 8px; display: flex; align-items: center; gap: 8px; }
-      .count { font-size: 0.85rem; font-weight: 600; background: #eef2ff; color: #3730a3; padding: 2px 8px; border-radius: 999px; }
-      input { font-size: 16px; padding: 8px 10px; width: 100%; box-sizing: border-box; border: 1px solid #cbd5e1; border-radius: 8px; }
+
+      .count { display: inline-block; font-size: 0.85rem; font-weight: 600; background: var(--amber-soft); color: var(--amber); border: 1px solid var(--amber-line); padding: 2px 8px; border-radius: 999px; }
+      .count.bump { animation: bump 0.4s ease; }
+
+      input { font-size: 16px; padding: 10px 12px; width: 100%; box-sizing: border-box; border: 2px solid transparent; border-radius: 8px; background: #fff; color: var(--ink); transition: border-color 0.2s, box-shadow 0.2s; }
+      input:focus { outline: none; border-color: #fbbf24; box-shadow: 0 0 0 3px rgba(251, 191, 36, 0.35); }
+
       ul { padding: 0; margin: 8px 0 0; }
-      li { border: 1px solid #e2e8f0; border-radius: 8px; list-style: none; margin: 8px 0; padding: 12px; display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+      li { border: 1px solid var(--line); border-left: 4px solid var(--brand); background: #fff; border-radius: 8px; list-style: none; margin: 8px 0; padding: 12px; display: flex; justify-content: space-between; align-items: center; gap: 12px; transition: transform 0.2s ease, box-shadow 0.2s ease; }
+      li:hover { transform: translateY(-2px); box-shadow: 0 6px 16px rgba(15, 118, 110, 0.12); }
       .job-info { line-height: 1.4; }
-      .job-meta { color: #475569; font-size: 0.92rem; }
-      button { font: inherit; font-size: 0.9rem; padding: 6px 12px; border-radius: 6px; border: 1px solid #cbd5e1; background: #fff; color: #1f2937; cursor: pointer; white-space: nowrap; }
-      button:hover:not(:disabled) { background: #f1f5f9; }
-      button.save-btn { border-color: #2563eb; color: #2563eb; }
-      button.save-btn:hover:not(:disabled) { background: #eff6ff; }
-      button.save-btn:disabled { border-color: #cbd5e1; color: #64748b; background: #f8fafc; cursor: default; }
-      button.remove-btn { border-color: #dc2626; color: #dc2626; }
-      button.remove-btn:hover:not(:disabled) { background: #fef2f2; }
-      .empty { color: #64748b; font-size: 0.95rem; margin: 8px 0; }
-      .error { background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; padding: 10px 12px; border-radius: 8px; margin: 12px 0; font-size: 0.92rem; }
+      .job-meta { color: var(--muted); font-size: 0.92rem; }
+
+      button { font: inherit; font-size: 0.9rem; padding: 6px 14px; border-radius: 6px; border: 1px solid var(--line); background: #fff; color: var(--ink); cursor: pointer; white-space: nowrap; transition: background 0.2s, color 0.2s, transform 0.1s; }
+      button:active:not(:disabled) { transform: scale(0.95); }
+      button:focus-visible { outline: 3px solid #fbbf24; outline-offset: 2px; }
+
+      button.save-btn { border-color: var(--brand); color: var(--brand); }
+      button.save-btn:hover:not(:disabled) { background: var(--brand); color: #fff; }
+      button.save-btn:disabled { border-color: var(--line); color: var(--brand); background: var(--brand-soft); cursor: default; }
+      button.save-btn:disabled::before { content: "\2713\00a0"; }
+      button.save-btn.just-saved { animation: confirm 0.5s ease; }
+
+      button.remove-btn { border-color: var(--rose); color: var(--rose); }
+      button.remove-btn:hover:not(:disabled) { background: var(--rose); color: #fff; }
+
+      .empty { color: var(--muted); font-size: 0.95rem; margin: 8px 0; }
+      .error { background: var(--rose-soft); border: 1px solid #fecdd3; color: #9f1239; padding: 10px 12px; border-radius: 8px; margin: 12px 0; font-size: 0.92rem; animation: drop 0.25s ease; }
       .hidden { display: none; }
+
       section { margin-top: 20px; }
-      #saved-section { padding-top: 8px; border-top: 1px solid #e2e8f0; }
+      #saved-section { background: var(--amber-soft); border: 1px solid var(--amber-line); border-radius: 12px; padding: 4px 14px 14px; }
+      #saved-section li { border-left-color: var(--amber); }
+      #saved-section li:hover { box-shadow: 0 6px 16px rgba(180, 83, 9, 0.15); }
+
+      li.pop-in { animation: pop-in 0.4s ease; }
+      li.leaving { animation: leave 0.25s ease forwards; }
+
+      @keyframes pop-in {
+        from { opacity: 0; transform: translateY(-10px) scale(0.97); }
+        to { opacity: 1; transform: none; }
+      }
+      @keyframes leave {
+        to { opacity: 0; transform: translateX(28px); }
+      }
+      @keyframes bump {
+        0% { transform: scale(1); }
+        40% { transform: scale(1.4); }
+        100% { transform: scale(1); }
+      }
+      @keyframes confirm {
+        from { background: var(--brand); color: #fff; }
+        to { background: var(--brand-soft); color: var(--brand); }
+      }
+      @keyframes drop {
+        from { opacity: 0; transform: translateY(-6px); }
+        to { opacity: 1; transform: none; }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        *, *::before, *::after { animation: none !important; transition: none !important; }
+      }
     </style>
   </head>
   <body>
-    <h1>Jobs</h1>
-    <input id="search" type="search" placeholder="Search by title, company or place" />
+    <header class="top">
+      <h1>Jobs</h1>
+      <input id="search" type="search" placeholder="Search by title, company or place" />
+    </header>
     <div id="error" class="error hidden" role="alert"></div>
 
     <section id="saved-section" aria-labelledby="saved-heading">

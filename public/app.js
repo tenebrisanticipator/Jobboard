@@ -8,6 +8,19 @@ const search = document.getElementById("search");
 
 let currentJobs = [];
 let savedJobs = [];
+let lastSavedId = null;
+let lastCount = 0;
+
+const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+// Resolves when the element's CSS animation ends (or after a short fallback).
+function waitForAnimation(el) {
+  if (prefersReducedMotion.matches) return Promise.resolve();
+  return new Promise((resolve) => {
+    el.addEventListener("animationend", resolve, { once: true });
+    setTimeout(resolve, 400);
+  });
+}
 
 function showError(message = "") {
   errorBanner.textContent = message;
@@ -45,6 +58,7 @@ function renderJobs() {
     button.className = "save-btn";
     button.textContent = isSaved ? "Saved" : "Save";
     button.disabled = isSaved;
+    if (isSaved && job.id === lastSavedId) button.classList.add("just-saved");
     button.setAttribute("aria-label", isSaved ? `${job.title} is saved` : `Save ${job.title}`);
     button.addEventListener("click", () => saveJob(job.id));
 
@@ -56,10 +70,18 @@ function renderJobs() {
 function renderSaved() {
   savedList.innerHTML = "";
   savedCount.textContent = String(savedJobs.length);
+  if (savedJobs.length !== lastCount) {
+    savedCount.classList.remove("bump");
+    void savedCount.offsetWidth; // restart the animation
+    savedCount.classList.add("bump");
+    lastCount = savedJobs.length;
+  }
   savedEmpty.classList.toggle("hidden", savedJobs.length > 0);
 
   for (const job of savedJobs) {
     const li = document.createElement("li");
+    li.dataset.id = job.id;
+    if (job.id === lastSavedId) li.classList.add("pop-in");
 
     const button = document.createElement("button");
     button.type = "button";
@@ -101,20 +123,29 @@ async function saveJob(jobId) {
       headers: { "content-type": "application/json" },
       body: JSON.stringify({ jobId }),
     });
+    lastSavedId = jobId;
     await loadSaved();
   } catch (err) {
     showError(err.message);
+  } finally {
+    lastSavedId = null;
   }
 }
 
 async function removeJob(jobId) {
   showError("");
+  const li = [...savedList.children].find((el) => el.dataset.id === String(jobId));
   try {
+    if (li) {
+      li.classList.add("leaving");
+      await waitForAnimation(li);
+    }
     await fetchJson(`/api/saved/${encodeURIComponent(jobId)}`, {
       method: "DELETE",
     });
     await loadSaved();
   } catch (err) {
+    if (li) li.classList.remove("leaving");
     showError(err.message);
   }
 }
